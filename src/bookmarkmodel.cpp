@@ -65,7 +65,7 @@ void BookmarkModel::appendPdf(PdfDocument *pdf)
         setStatus(Status::Unchanged);
     else
         setStatus(Status::Modified);
-    m_pageOffset = (m_pageCount > 0 ? m_pageCount - 1 : 0);
+    m_pageOffset = m_pageCount;
     beginResetModel();
     addBookmarks(pdf->outlines(), m_rootNode.data());
     endResetModel();
@@ -425,7 +425,8 @@ void BookmarkModel::addBookmarks(QVector<Poppler::OutlineItem> outlines, Outline
 {
     for (auto item : outlines) {
         auto destination = item.destination();
-        Outline *bookmark = new Outline(destination->pageNumber() + m_pageOffset, parent);
+        // Poppler counts pages from 1 (0 means unresolved destination), but bookmarks here (like pages) are counted from 0
+        Outline *bookmark = new Outline(qMax(0, destination->pageNumber() - 1) + m_pageOffset, parent);
         bookmark->grabDataPopplerOutline(item, level, m_pageOffset);
         if (item.hasChildren()) {
             addBookmarks(item.children(), bookmark, doPrepend, level + 1);

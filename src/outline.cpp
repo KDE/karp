@@ -26,7 +26,8 @@ void Outline::grabDataPopplerOutline(const Poppler::OutlineItem outline, int lev
     auto destination = outline.destination();
     m_title = outline.name();
     m_level = level;
-    m_pageNumber = destination->pageNumber() + pageOffset;
+    // Poppler counts pages from 1 (0 means unresolved destination), but Karp counts them from 0
+    m_pageNumber = qMax(0, destination->pageNumber() - 1) + pageOffset;
     m_location = QPointF(destination->left(), destination->top());
     m_zoom = destination->zoom();
 }
