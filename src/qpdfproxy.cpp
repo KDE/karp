@@ -8,10 +8,41 @@
 #include "pdfmetadata.h"
 #include <QDir>
 #include <QStandardPaths>
+#include <qpdf/Pl_Buffer.hh>
+#include <qpdf/Pl_Count.hh>
+#include <qpdf/Pl_Discard.hh>
+#include <qpdf/Pl_Flate.hh>
 #include <qpdf/QPDFUsage.hh>
 
 using namespace Qt::Literals::StringLiterals;
 using namespace std::string_literals;
+
+namespace
+{
+/**
+ * Size of the stream data as stored in the file
+ */
+long long rawStreamSize(QPDFObjectHandle &stream)
+{
+    Pl_Discard discard;
+    Pl_Count count("count", &discard);
+    stream.pipeStreamData(&count, 0, qpdf_dl_none, true);
+    return count.getCount();
+}
+
+/**
+ * Stream data decoded and compressed again with the current Flate level,
+ * or null if the stream can not be decoded.
+ */
+std::shared_ptr<Buffer> flateRecompressed(QPDFObjectHandle &stream)
+{
+    Pl_Buffer buffer("buffer");
+    Pl_Flate flate("flate", &buffer, Pl_Flate::a_deflate);
+    if (!stream.pipeStreamData(&flate, 0, qpdf_dl_generalized, true))
+        return nullptr;
+    return buffer.getBufferSharedPointer();
+}
+}
 
 QpdfProxy::QpdfProxy(PdfEditModel *pdfModel, QObject *parent)
     : QObject(parent)
@@ -70,6 +101,32 @@ void QpdfProxy::setPdfPassword(QPDFJob::Config *jobConf, const std::string &pass
         ->endEncrypt();
 }
 
+void QpdfProxy::setLosslessOptimization(QPDFJob::Config *jobConf)
+{
+    jobConf->compressStreams("y")->compressionLevel("9")->objectStreams("generate");
+}
+
+void QpdfProxy::recompressFlateStreams(QPDF &qpdf)
+{
+    // qpdf's own --recompress-flate is not used: it drops PNG predictors,
+    // and images stored with a predictor can grow considerably without it.
+    // So every Flate stream is compressed again and kept only if it gets smaller.
+    Pl_Flate::setCompressionLevel(9);
+    for (auto &obj : qpdf.getAllObjects()) {
+        if (!obj.isStream())
+            continue;
+        auto filter = obj.getDict().getKey("/Filter"s);
+        if (filter.isArray() && filter.getArrayNItems() == 1)
+            filter = filter.getArrayItem(0);
+        if (!filter.isNameAndEquals("/FlateDecode"s))
+            continue;
+        auto data = flateRecompressed(obj);
+        if (!data || static_cast<long long>(data->getSize()) >= rawStreamSize(obj))
+            continue;
+        obj.replaceStreamData(data, QPDFObjectHandle::newName("/FlateDecode"s), QPDFObjectHandle::newNull());
+    }
+}
+
 void QpdfProxy::threadSlot()
 {
     auto &pdfs = m_pdfModel->pdfs();
@@ -115,9 +172,11 @@ void QpdfProxy::threadSlot()
             appendRangeToJob(chunks[c], qpdfPages.get(), c == 0);
         }
         qpdfPages->endPages();
-        // optimizations TODO
-        if (m_pdfModel->optimizeImages()) {
-            jobConf->recompressFlate();
+        // Lossless optimization - content and images are not changed.
+        // When the size is reduced, Ghostscript rewrites the whole file afterwards,
+        // so ToolsThread optimizes the result instead.
+        if (m_pdfModel->optimizeImages() && !m_pdfModel->reduceSize()) {
+            setLosslessOptimization(jobConf.get());
         }
         // --rotate
         if (!r90.isEmpty())
@@ -134,13 +193,14 @@ void QpdfProxy::threadSlot()
         if (!m_pdfModel->passKey().isEmpty() && !m_pdfModel->reduceSize()) {
             setPdfPassword(jobConf.get(), m_pdfModel->passKey().toStdString());
         }
-        // ->objectStreams("generate")
         jobConf->checkConfiguration();
 
         // Meta data aka info
         if (!m_pdfModel->reduceSize()) {
             auto qpdfSP = qpdfJob.createQPDF();
             auto &qpdf = *qpdfSP;
+            if (m_pdfModel->optimizeImages())
+                recompressFlateStreams(qpdf);
             addMetaToJob(qpdf, m_pdfModel->metaData());
             m_pdfModel->saveBookmarks(qpdf);
             qpdfJob.writeQPDF(qpdf);

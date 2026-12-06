@@ -870,15 +870,24 @@ void PdfEditModel::addPagesToModel(int pagesToAdd)
 
 void PdfEditModel::toolProgressSlot(qreal prog)
 {
-    setProgress(0.1 + 0.9 * prog);
-    if (prog >= 1.0) {
+    const bool notWorked = prog == GS_REDUCE_NOT_WORKED || prog == GS_REDUCE_FAILED || prog == GS_SAVE_FAILED;
+    if (notWorked || prog >= 1.0) {
         disconnect(ToolsThread::self(), &ToolsThread::progressChanged, this, &PdfEditModel::toolProgressSlot);
         setProgress(1.0);
+    } else {
+        setProgress(0.1 + 0.9 * prog);
+    }
+    if (prog == GS_REDUCE_NOT_WORKED) {
+        Q_EMIT reductionNotWorked(ReductionNotSmaller);
+    } else if (prog == GS_REDUCE_FAILED) {
+        Q_EMIT reductionNotWorked(ReductionFailed);
+    } else if (prog == GS_SAVE_FAILED) {
+        Q_EMIT reductionNotWorked(SavingFailed);
+    } else if (prog >= 1.0) {
         QTimer::singleShot(300, this, [&] {
             Q_EMIT pdfGenerated();
         });
-    } else if (prog == GS_REDUCE_NOT_WORKED)
-        Q_EMIT reductionNotWorked();
+    }
 }
 
 bool PdfEditModel::rangeIsInvalid(const PageRange &range)

@@ -37,15 +37,39 @@ FormCard.FormCardDialog {
         pdfModel.generate(outPath);
     }
 
-    FormCard.FormSwitchDelegate {
-        id: optimizeSwitch
-        enabled: false //TODO make it work again
-        text: i18nc("@action:inmenu", "Optimize PDF")
+    // Levels build on each other: strong reduction includes the lossless one.
+    // Strong reduction needs Ghostscript, so it is only offered when it was found.
+    FormCard.FormComboBoxDelegate {
+        id: sizeComboBox
+        text: i18nc("@label:listbox", "File Size")
+        textRole: "text"
+        valueRole: "value"
+        currentIndex: 0
+        model: {
+            let levels = [{
+                text: i18nc("@item:inlistbox file size", "Keep as is"),
+                value: "keep",
+                description: i18nc("@info", "No additional compression")
+            }, {
+                text: i18nc("@item:inlistbox file size", "Reduce without loss"),
+                value: "lossless",
+                description: i18nc("@info", "Smaller file, content stays unchanged")
+            }];
+            if (APP.gsVersion !== "") {
+                levels.push({
+                    text: i18nc("@item:inlistbox file size", "Reduce strongly"),
+                    value: "strong",
+                    description: i18nc("@info", "Images lose quality, helps most with scans and photos")
+                });
+            }
+            return levels;
+        }
+        description: currentIndex >= 0 && currentIndex < model.length ? model[currentIndex].description : ""
     }
 
-    FormCard.FormSwitchDelegate {
-        id: sizeSwitch
-        text: i18nc("@action:inmenu", "Reduce Size")
+    FormCard.FormTextDelegate {
+        visible: APP.gsVersion === ""
+        text: i18nc("@info", "Strong reduction requires Ghostscript, which was not found.")
     }
 
     FormCard.FormComboBoxDelegate {
@@ -75,8 +99,8 @@ FormCard.FormCardDialog {
 
     onAccepted: {
         pdfModel.passKey = passwordField.text;
-        //pdfModel.optimizeImages = optimizeSwitch.checked; TODO
-        pdfModel.reduceSize = sizeSwitch.checked;
+        pdfModel.optimizeImages = sizeComboBox.currentValue === "lossless";
+        pdfModel.reduceSize = sizeComboBox.currentValue === "strong";
         pdfModel.pdfVersion = versionComboBox.currentValue;
 
         if (KarpConf.askForOutFile) {

@@ -15,12 +15,18 @@ class QPDF;
 class Outline;
 
 /**
- * This value of 0.98765 is reduce-size operation progress state.
- * When @p ToolThred emits such a progress it means that
- * PDF resize didn't produce smaller file, so
- * @p PdfEditModel::reductionNotWorked() is emitted then.
+ * Special progress values of the reduce-size operation.
+ * When @p ToolsThread emits one of them, the operation is finished
+ * and @p PdfEditModel::reductionNotWorked() is emitted:
+ * - GS_REDUCE_NOT_WORKED: Ghostscript didn't produce a smaller file,
+ *   the file was saved with lossless optimization instead
+ * - GS_REDUCE_FAILED: the pages from Ghostscript could not be merged,
+ *   the file was saved with lossless optimization instead
+ * - GS_SAVE_FAILED: no file could be saved
  */
 #define GS_REDUCE_NOT_WORKED (0.98765)
+#define GS_REDUCE_FAILED (0.98764)
+#define GS_SAVE_FAILED (0.98763)
 
 /**
  * @brief @p PdfEditModel handles pages from PDF document
@@ -47,6 +53,16 @@ class PdfEditModel : public QAbstractListModel
     Q_PROPERTY(int lastSelected READ lastSelected NOTIFY selectionChanged)
 
 public:
+    /**
+     * Why the reduce-size operation did not save the strongly reduced file
+     */
+    enum ReductionIssue {
+        ReductionNotSmaller = 0, /**< The file was saved reduced without loss instead */
+        ReductionFailed, /**< The file was saved reduced without loss instead */
+        SavingFailed, /**< No file was saved */
+    };
+    Q_ENUM(ReductionIssue)
+
     explicit PdfEditModel(QObject *parent = nullptr);
     ~PdfEditModel() override;
 
@@ -217,7 +233,7 @@ Q_SIGNALS:
     void passKeyChanged();
     void progressChanged();
     void pdfGenerated();
-    void reductionNotWorked();
+    void reductionNotWorked(PdfEditModel::ReductionIssue issue);
     void selectionChanged();
 
     /**

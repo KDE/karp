@@ -24,7 +24,8 @@ Kirigami.Dialog {
     ColumnLayout {
         Item {
             id: progWrap
-            width: messRect.width; height: messRect.height
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 23
+            Layout.preferredHeight: Kirigami.Units.gridUnit * 3
             visible: !messRect.visible
             QQC2.ProgressBar {
                 id: progBar
@@ -36,20 +37,11 @@ Kirigami.Dialog {
                 indeterminate: false
             }
         }
-        Rectangle {
+        Kirigami.InlineMessage {
             id: messRect
-            color: "#20ff0000"
-            width: childrenRect.width; height: childrenRect.height
-            radius: Kirigami.Units.smallSpacing
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 23
             visible: false
-            Text {
-                width: Kirigami.Units.gridUnit * 23
-                padding: Kirigami.Units.smallSpacing
-                wrapMode: Text.WordWrap
-                color: Kirigami.Theme.textColor
-                horizontalAlignment: Text.AlignHCenter
-                text: i18n("Reducing the PDF file size did not produce the expected results!")
-            }
+            showCloseButton: false
         }
     }
 
@@ -59,7 +51,20 @@ Kirigami.Dialog {
             if (!messRect.visible)
                 dialog.close()
         }
-        function onReductionNotWorked() : void {
+        function onReductionNotWorked(issue: int) : void {
+            switch (issue) {
+            case PdfEditModel.ReductionNotSmaller:
+                messRect.type = Kirigami.MessageType.Information
+                messRect.text = i18nc("@info", "Strong reduction would not have made this file smaller, so lossless optimization was used instead.")
+                break
+            case PdfEditModel.ReductionFailed:
+                messRect.type = Kirigami.MessageType.Warning
+                messRect.text = i18nc("@info", "Strong reduction failed for this file, so lossless optimization was used instead.")
+                break
+            default:
+                messRect.type = Kirigami.MessageType.Error
+                messRect.text = i18nc("@info", "Could not save the PDF file.")
+            }
             messRect.visible = true
             dialog.standardButtons = Kirigami.Dialog.Ok
         }

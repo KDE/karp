@@ -261,6 +261,48 @@ bool ToolsThread::resizeByGsThread()
     return true;
 }
 
+namespace
+{
+/**
+ * Writes @p inputs as one file to @p outPath with lossless optimization
+ * and the version, password, metadata and bookmarks set in @p pdfModel.
+ * Returns @p false on error.
+ */
+bool writeFinalPdf(const QStringList &inputs, const QString &outPath, PdfEditModel *pdfModel)
+{
+    try {
+        QPDFJob qpdfJob;
+        auto jobConf = qpdfJob.config();
+        jobConf->emptyInput()->outputFile(outPath.toStdString());
+        auto qpdfPages = jobConf->pages();
+        for (const auto &input : inputs) {
+            qpdfPages->pageSpec(input.toStdString(), "");
+        }
+        qpdfPages->endPages();
+        QpdfProxy::setLosslessOptimization(jobConf.get());
+        if (pdfModel->pdfVersion() > 0.0) {
+            QpdfProxy::forcePdfVersion(jobConf.get(), pdfModel->pdfVersion());
+        }
+        if (!pdfModel->passKey().isEmpty()) {
+            QpdfProxy::setPdfPassword(jobConf.get(), pdfModel->passKey().toStdString());
+        }
+        jobConf->checkConfiguration();
+        auto qpdfSP = qpdfJob.createQPDF();
+        auto &qpdf = *qpdfSP;
+        QpdfProxy::recompressFlateStreams(qpdf);
+        QpdfProxy::addMetaToJob(qpdf, pdfModel->metaData());
+        pdfModel->saveBookmarks(qpdf, true);
+        qpdfJob.writeQPDF(qpdf);
+        return qpdfJob.getExitCode() != QPDFJob::EXIT_ERROR;
+    } catch (QPDFUsage &e) {
+        qCDebug(KARP_LOG) << "[ToolsThread]" << "QPDF configuration error: " << e.what();
+    } catch (std::exception &e) {
+        qCDebug(KARP_LOG) << "[ToolsThread]" << "QPDF error:" << e.what();
+    }
+    return false;
+}
+}
+
 bool ToolsThread::afterGSprocess()
 {
     disconnect(this, &ToolsThread::gsProcessed, this, &ToolsThread::afterGSprocess);
@@ -273,45 +315,34 @@ bool ToolsThread::afterGSprocess()
         pages << pagePath + "pdf"_L1;
     }
     if (!m_doCancel && pdfModel) {
-        QFileInfo outInfo(m_pathArg);
-        auto outFileSize = outInfo.size();
-        outInfo.setFile(tmpPath + outInfo.fileName());
-        try {
-            QPDFJob qpdfJob;
-            auto jobConf = qpdfJob.config();
-            jobConf->emptyInput()->outputFile(outInfo.filePath().toStdString());
-            auto qpdfPages = jobConf->pages();
-            for (const auto &pg : std::as_const(pages)) {
-                qpdfPages->pageSpec(pg.toStdString(), "");
-            }
-            qpdfPages->endPages();
-            if (pdfModel->pdfVersion() > 0.0) {
-                QpdfProxy::forcePdfVersion(jobConf.get(), pdfModel->pdfVersion());
-            }
-            if (!pdfModel->passKey().isEmpty()) {
-                QpdfProxy::setPdfPassword(jobConf.get(), pdfModel->passKey().toStdString());
-            }
-            jobConf->checkConfiguration();
-            auto qpdfSP = qpdfJob.createQPDF();
-            auto &qpdf = *qpdfSP;
-            QpdfProxy::addMetaToJob(qpdf, pdfModel->metaData());
-            pdfModel->saveBookmarks(qpdf, true);
-            qpdfJob.writeQPDF(qpdf);
-        } catch (QPDFUsage &e) {
-            qCDebug(KARP_LOG) << "[ToolsThread]" << "QPDF configuration error: " << e.what();
-        } catch (std::exception &e) {
-            qCDebug(KARP_LOG) << "[ToolsThread]" << "QPDF error:" << e.what();
+        // Ghostscript does not always make a file smaller: It embeds fonts again
+        // for every page so files with mostly text can grow. Therefore the file written
+        // before Ghostscript is also finished with the lossless optimization,
+        // and the smaller of both is kept.
+        const QString outName = QFileInfo(m_pathArg).fileName();
+        const QString strongPath = tmpPath + outName;
+        const QString losslessPath = tmpPath + "lossless-"_L1 + outName;
+        const bool strongDone = writeFinalPdf(pages, strongPath, pdfModel);
+        const bool losslessDone = writeFinalPdf({m_pathArg}, losslessPath, pdfModel);
+
+        qreal result = 1.0;
+        QString keptPath;
+        if (strongDone && (!losslessDone || QFileInfo(strongPath).size() <= QFileInfo(losslessPath).size())) {
+            keptPath = strongPath;
+        } else if (losslessDone) {
+            keptPath = losslessPath;
+            result = strongDone ? GS_REDUCE_NOT_WORKED : GS_REDUCE_FAILED;
+        } else {
+            result = GS_SAVE_FAILED;
         }
-        // qCDebug(KARP_LOG) << outFileSize / 1024 << outInfo.size() / 1024;
-        if (outInfo.size() > outFileSize)
-            Q_EMIT progressChanged(GS_REDUCE_NOT_WORKED);
-        else
-            Q_EMIT progressChanged(1.0);
-        // override out file with new size, but delete existing file first
-        if (QFile::exists(m_pathArg))
-            QFile::remove(m_pathArg);
-        QFile::copy(outInfo.filePath(), m_pathArg);
-        QFile::remove(outInfo.filePath()); // remove /tmp/file-out.pdf
+        // The file written before Ghostscript lacks password and metadata,
+        // so it is removed even if nothing else can be saved.
+        QFile::remove(m_pathArg);
+        if (!keptPath.isEmpty() && !QFile::copy(keptPath, m_pathArg))
+            result = GS_SAVE_FAILED;
+        QFile::remove(strongPath);
+        QFile::remove(losslessPath);
+        Q_EMIT progressChanged(result);
     }
     for (const auto &tp : std::as_const(pages))
         QFile::remove(tp);

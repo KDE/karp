@@ -28,6 +28,16 @@ public:
 
     static void forcePdfVersion(QPDFJob::Config *jobConf, qreal ver);
     static void setPdfPassword(QPDFJob::Config *jobConf, const std::string &pass);
+    /**
+     * Lossless optimization, first part: compress streams with the highest
+     * level and pack objects into object streams.
+     */
+    static void setLosslessOptimization(QPDFJob::Config *jobConf);
+    /**
+     * Lossless optimization, second part: recompress Flate streams with the
+     * highest level where that makes them smaller.
+     */
+    static void recompressFlateStreams(QPDF &qpdf);
     static void addMetaToJob(QPDF &qpdf, PdfMetaData *metaData);
 
 Q_SIGNALS:
