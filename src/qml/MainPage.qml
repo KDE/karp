@@ -70,7 +70,6 @@ Kirigami.Page {
             Kirigami.ActionCollection.collection: "org.kde.karp.actions"
             Kirigami.ActionCollection.action: "export"
             visible: pdfModel.pageCount
-            enabled: pdfModel.edited
             //TODO: what to do with KarpConf.askForOutFile
             onTriggered: {
                 Qt.createComponent("org.kde.karp", "ExportDialog").createObject(page, {
