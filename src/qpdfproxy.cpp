@@ -57,15 +57,28 @@ void QpdfProxy::addMetaToJob(QPDF &qpdf, PdfMetaData *metaData)
     }
 }
 
-void QpdfProxy::forcePdfVersion(QPDFJob::Config *jobConf, qreal ver)
+void QpdfProxy::forcePdfVersion(QPDFJob::Config *jobConf, qreal ver, bool encrypted)
 {
-    jobConf->forceVersion("1."s + std::to_string(static_cast<int>(ver * 10.0 - 10.0)));
+    int minor = qRound(ver * 10.0) - 10;
+    // A forced version that is too old for the encryption makes qpdf drop the encryption
+    // without any notice: AES-128 needs PDF 1.6 and AES-256 PDF 1.7 with extension level 8.
+    // RC4, the only encryption of older versions, is insecure and qpdf refuses it.
+    if (encrypted) {
+        minor = qMax(minor, 6);
+        if (minor == 7) {
+            jobConf->forceVersion("1.7.8"s);
+            return;
+        }
+    }
+    jobConf->forceVersion("1."s + std::to_string(minor));
 }
 
-void QpdfProxy::setPdfPassword(QPDFJob::Config *jobConf, const std::string &pass)
+void QpdfProxy::setPdfPassword(QPDFJob::Config *jobConf, const std::string &pass, qreal ver)
 {
-    jobConf
-        ->encrypt(256, pass, pass)
+    // AES-128 for a forced PDF 1.6 or older (raised to 1.6 by forcePdfVersion), AES-256 otherwise
+    const bool aes128 = ver > 0.0 && qRound(ver * 10.0) < 17;
+    jobConf->encrypt(aes128 ? 128 : 256, pass, pass)
+        ->useAes(aes128 ? "y" : "n")
         // ->print("low")
         ->endEncrypt();
 }
@@ -128,11 +141,11 @@ void QpdfProxy::threadSlot()
             jobConf->rotate(getPagesForRotation(270, r270));
         // PDF version (if not reduce size)
         if (m_pdfModel->pdfVersion() > 0.0 && !m_pdfModel->reduceSize()) {
-            forcePdfVersion(jobConf.get(), m_pdfModel->pdfVersion());
+            forcePdfVersion(jobConf.get(), m_pdfModel->pdfVersion(), !m_pdfModel->passKey().isEmpty());
         }
         // PDF password (if not reduce size)
         if (!m_pdfModel->passKey().isEmpty() && !m_pdfModel->reduceSize()) {
-            setPdfPassword(jobConf.get(), m_pdfModel->passKey().toStdString());
+            setPdfPassword(jobConf.get(), m_pdfModel->passKey().toStdString(), m_pdfModel->pdfVersion());
         }
         // ->objectStreams("generate")
         jobConf->checkConfiguration();

@@ -26,8 +26,16 @@ public:
      */
     void doJob();
 
-    static void forcePdfVersion(QPDFJob::Config *jobConf, qreal ver);
-    static void setPdfPassword(QPDFJob::Config *jobConf, const std::string &pass);
+    /**
+     * Forces PDF version @p ver. If the file is @p encrypted, the version
+     * is raised to the lowest one that supports secure encryption.
+     */
+    static void forcePdfVersion(QPDFJob::Config *jobConf, qreal ver, bool encrypted);
+    /**
+     * Encrypts with @p pass, using the encryption that fits PDF version @p ver
+     * (0.0 if the version is not forced).
+     */
+    static void setPdfPassword(QPDFJob::Config *jobConf, const std::string &pass, qreal ver);
     static void addMetaToJob(QPDF &qpdf, PdfMetaData *metaData);
 
 Q_SIGNALS:

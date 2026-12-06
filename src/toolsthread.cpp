@@ -286,10 +286,10 @@ bool ToolsThread::afterGSprocess()
             }
             qpdfPages->endPages();
             if (pdfModel->pdfVersion() > 0.0) {
-                QpdfProxy::forcePdfVersion(jobConf.get(), pdfModel->pdfVersion());
+                QpdfProxy::forcePdfVersion(jobConf.get(), pdfModel->pdfVersion(), !pdfModel->passKey().isEmpty());
             }
             if (!pdfModel->passKey().isEmpty()) {
-                QpdfProxy::setPdfPassword(jobConf.get(), pdfModel->passKey().toStdString());
+                QpdfProxy::setPdfPassword(jobConf.get(), pdfModel->passKey().toStdString(), pdfModel->pdfVersion());
             }
             jobConf->checkConfiguration();
             auto qpdfSP = qpdfJob.createQPDF();

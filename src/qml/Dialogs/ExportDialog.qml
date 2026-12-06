@@ -63,6 +63,11 @@ FormCard.FormCardDialog {
         placeholderText: i18nc("@action:inmenu password placeholder", "No Password")
     }
 
+    FormCard.FormTextDelegate {
+        visible: passwordField.text !== "" && versionComboBox.currentValue > 0 && versionComboBox.currentValue < 1.6
+        text: i18nc("@info", "Password protection requires PDF 1.6 or newer, so PDF 1.6 is used.")
+    }
+
     FormCard.FormButtonDelegate {
         text: i18nc("@action:inmenu", "Edit PDF Metadata")
         icon.name: "document-properties"
