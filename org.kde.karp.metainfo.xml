@@ -23,6 +23,7 @@
   <name xml:lang="ka">Karp</name>
   <name xml:lang="ko">Karp</name>
   <name xml:lang="lt">Karp</name>
+  <name xml:lang="lv">Karp</name>
   <name xml:lang="nl">Karp</name>
   <name xml:lang="pl">Karp</name>
   <name xml:lang="pt-BR">Karp</name>
@@ -53,6 +54,7 @@
   <summary xml:lang="ka">PDF-ების დამლაგებელი PDF-ებისთვის</summary>
   <summary xml:lang="ko">KDE PDF 정리 도구</summary>
   <summary xml:lang="lt">KDE išdėstymo įrankis, skirtas PDF failams</summary>
+  <summary xml:lang="lv">KDE PDF kārtotājs</summary>
   <summary xml:lang="nl">KDE arrangeur voor PDF's</summary>
   <summary xml:lang="pl">Program do układania PDFów od KDE</summary>
   <summary xml:lang="pt-BR">Organizador KDE para PDFs</summary>
@@ -87,6 +89,7 @@
     <p xml:lang="ka">Karp — მარტივი ინტერფეისი PDF ფაილების შესაცვლელად. თაგუნას რამდენიმე წკაპით მომხმარებელს შეუძლია:</p>
     <p xml:lang="ko">Karp는 PDF 파일을 변경하는 간단한 사용자 인터페이스입니다. 마우스 조작으로 다음을 수행할 수 있습니다.</p>
     <p xml:lang="lt">Karp pateikia paprastą naudotojo sąsają, skirtą modifikuoti PDF failus. Naudodami kelis pelės brūkštelėjimus galite:</p>
+    <p xml:lang="lv">Karp — nodrošina vienkāršu saskarni PDF datņu mainīšanai. Ar dažām peles kustībām varat:</p>
     <p xml:lang="nl">Karp - levert een eenvoudige gebruikersinterface voor wijzigen van PDF bestanden. Met een paar muisstreken kan de gebruiker:</p>
     <p xml:lang="pt-BR">Karp — Oferece uma interface de usuário simples para modificar arquivos PDF. Com alguns cliques do mouse, você pode:</p>
     <p xml:lang="ru">Karp — простой интерфейс для изменения файлов PDF. Несколькими движениями мыши можно:</p>
@@ -112,6 +115,7 @@
       <li xml:lang="ka">PDF ფაილების შერწყმა და ერთმანეთის ბოლოში მიწერა</li>
       <li xml:lang="ko">여러 PDF 파일을 합치고 덧붙이기</li>
       <li xml:lang="lt">Pridėti ir sulieti keletą PDF failų</li>
+      <li xml:lang="lv">pievienot un sapludināt vairākas PDF datnes;</li>
       <li xml:lang="nl">Meerdere PDF-bestanden toevoegen en samenstellen</li>
       <li xml:lang="pt-BR">Anexar e mesclar vários arquivos PDF</li>
       <li xml:lang="ru">добавлять и объединять несколько файлов PDF</li>
@@ -140,6 +144,7 @@
       <li xml:lang="ka">გვერდების წაშლა, შებრუნება და გადალაგება</li>
       <li xml:lang="ko">쪽 삭제, 회전, 순서 변경</li>
       <li xml:lang="lt">Ištrinti, pasukti ir pertvarkyti puslapius</li>
+      <li xml:lang="lv">dzēst, pagriezt lapas un mainīt to secību;</li>
       <li xml:lang="nl">Pagina's verwijderen, draaien en opnieuw ordenen</li>
       <li xml:lang="pl">Usunąć, obrócić lub zmienić kolejność stron</li>
       <li xml:lang="pt-BR">Excluir, girar e reordenar páginas</li>
@@ -170,6 +175,7 @@
       <li xml:lang="ka">PDF ფაილის ზომის შემცირება</li>
       <li xml:lang="ko">PDF 파일 크기 축소</li>
       <li xml:lang="lt">Sumažinti PDF failo dydį</li>
+      <li xml:lang="lv">samazināt PDF datnes izmēru;</li>
       <li xml:lang="nl">Bestandsgrootte van PDF bestand verminderen</li>
       <li xml:lang="pl">Zmniejszyć rozmiar pliku PDF</li>
       <li xml:lang="pt-BR">Reduzir o tamanho do arquivo PDF</li>
@@ -200,6 +206,7 @@
       <li xml:lang="ka">სურათების ოპტიმიზაცია</li>
       <li xml:lang="ko">이미지 최적화</li>
       <li xml:lang="lt">Optimizuoti paveikslus</li>
+      <li xml:lang="lv">optimizēt attēlus;</li>
       <li xml:lang="nl">Afbeeldingen optimaliseren</li>
       <li xml:lang="pl">Zoptymalizować obrazy</li>
       <li xml:lang="pt-BR">Otimizar imagens</li>
@@ -230,6 +237,7 @@
       <li xml:lang="ka">PDF თვისებების ნახვა და შეცვლა</li>
       <li xml:lang="ko">PDF 속성을 보고 수정</li>
       <li xml:lang="lt">Žiūrėti ir modifikuoti PDF failo savybes</li>
+      <li xml:lang="lv">skatīt un mainīt PDF īpašības;</li>
       <li xml:lang="nl">PDF eigenschappen bekijken en wijzigen</li>
       <li xml:lang="pl">Oglądać i zmieniać właściwości PDF</li>
       <li xml:lang="pt-BR">Visualizar e modificar as propriedades do PDF</li>
@@ -256,6 +264,7 @@
       <li xml:lang="ka">PDF ფაილის დაცვა პაროლით</li>
       <li xml:lang="ko">PDF를 암호로 보호</li>
       <li xml:lang="lt">Apsaugoti PDF failus slaptažodžiu</li>
+      <li xml:lang="lv">aizsargāt PDF datnes ar paroli.</li>
       <li xml:lang="nl">PDF-bestanden met een wachtwoord beschermen</li>
       <li xml:lang="pt-BR">Proteger arquivos PDF com uma senha</li>
       <li xml:lang="ru">защищать файлы PDF паролем</li>
@@ -292,6 +301,7 @@
       <caption xml:lang="ka">Karp-ის მთავარი ფანჯარა PDF ფაილის გვერდებით</caption>
       <caption xml:lang="ko">PDF 파일 쪽이 표시된 Karp 주 창</caption>
       <caption xml:lang="lt">Karp pagrindinis langas su PDF failo puslapiais</caption>
+      <caption xml:lang="lv">Karp galvenais logs ar PDF datnes lapām</caption>
       <caption xml:lang="nl">Het hoofdvenster van Karp met pagina's van een PDF-bestand</caption>
       <caption xml:lang="pt-BR">A janela principal do Karp com páginas de um arquivo PDF</caption>
       <caption xml:lang="ru">Главное окно Karp со страницами файла PDF</caption>
@@ -319,6 +329,7 @@
       <caption xml:lang="ka">პაროლით დაცული PDF ფაილის ბოლოში მიწერა</caption>
       <caption xml:lang="ko">암호로 보호된 PDF 파일에 덧붙이기</caption>
       <caption xml:lang="lt">Slaptažodžiu apsaugoto PDF failo pridėjimas</caption>
+      <caption xml:lang="lv">Ar paroli aizsargātas PDF datnes pievienošana</caption>
       <caption xml:lang="nl">PDF-bestand, beveiligd met wachtwoord, wordt achter gevoegd</caption>
       <caption xml:lang="pt-BR">Anexando um arquivo PDF protegido por senha</caption>
       <caption xml:lang="ru">Добавление защищённого паролем файла PDF</caption>
