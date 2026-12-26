@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: karp\n"
 "Report-Msgid-Bugs-To: https://bugs.kde.org\n"
 "POT-Creation-Date: 2026-11-13 00:55+0000\n"
-"PO-Revision-Date: 2026-12-16 09:52+0200\n"
+"PO-Revision-Date: 2026-12-23 10:47+0200\n"
 "Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
 "Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
 "Language: lv\n"
@@ -236,7 +236,7 @@ msgstr "Sakļaut visu sadaļu"
 #: qml/Bookmarks/BookmarksView.qml:213
 #, kde-format
 msgid "Are you sure you want to remove all chapters?"
-msgstr "Vai tiešām vēlaties izņemt visas nodaļas?"
+msgstr "Vai tiešām vēlaties noņemt visas nodaļas?"
 
 #: qml/Bookmarks/EditBookmarkDialog.qml:34
 #, kde-format
@@ -363,7 +363,7 @@ msgstr "pirms"
 #, kde-format
 msgctxt "@combobox:before/after"
 msgid "after"
-msgstr "aiz"
+msgstr "pēc"
 
 #: qml/Dialogs/MovePagesDialog.qml:136
 #, kde-format
@@ -392,7 +392,7 @@ msgstr "Pievienot atlasītās lapas"
 #: qml/Dialogs/OrganizerDelegate.qml:92
 #, kde-format
 msgid "Remove from list"
-msgstr "Izņemt no saraksta"
+msgstr "Noņemt no saraksta"
 
 #: qml/Dialogs/OrganizerDelegate.qml:105
 #, kde-format
@@ -548,7 +548,7 @@ msgid ""
 "At the end, save the new PDF with the selected options."
 msgstr ""
 "Ja atlasītas vairākas datnes, vispirms sakārtojiet tās.\n"
-"Pēc tam kārtojiet visas lapas: mainiet secību, pagrieziet, izņemiet.\n"
+"Pēc tam kārtojiet visas lapas: mainiet secību, pagrieziet, noņemiet.\n"
 "Beigās saglabājiet jauno PDF ar izvēlētajām opcijām."
 
 #: qml/Messages/ProgressDialog.qml:15
